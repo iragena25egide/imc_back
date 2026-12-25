@@ -14,11 +14,17 @@ export async function uploadToR2(file: Express.Multer.File): Promise<string> {
     process.env.S3_BUCKET_NAME || 
     'egide_project';
 
+  const accountId = 
+    process.env.R2_ACCOUNT_ID || 
+    process.env.CLOUDFLARE_ACCOUNT_ID || 
+    process.env.ACCOUNT_ID;
+
   const endpoint = 
     process.env.R2_ENDPOINT || 
     process.env.CLOUDFLARE_R2_ENDPOINT || 
     process.env.S3_ENDPOINT || 
-    process.env.AWS_ENDPOINT;
+    process.env.AWS_ENDPOINT ||
+    (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : undefined);
 
   const accessKeyId = 
     process.env.R2_ACCESS_KEY_ID || 
@@ -35,21 +41,21 @@ export async function uploadToR2(file: Express.Multer.File): Promise<string> {
   console.log("R2 Upload Attempt Diagnostics:", {
     endpoint,
     bucketName,
+    hasAccountId: !!accountId,
     hasAccessKey: !!accessKeyId,
-    accessKeyIdLength: accessKeyId.length,
     hasSecretKey: !!secretAccessKey,
-    secretAccessKeyLength: secretAccessKey.length,
     fileName: filename
   });
 
   if (!endpoint || !accessKeyId || !secretAccessKey) {
     console.error("R2 configuration missing:", { 
       endpoint: !!endpoint, 
+      accountId: !!accountId,
       accessKeyId: !!accessKeyId, 
       secretAccessKey: !!secretAccessKey, 
       bucketName 
     });
-    throw new Error("Cloudflare R2 environment variables are missing on the server! Please check your .env file keys.");
+    throw new Error("Cloudflare R2 environment variables are missing on the server! Please check your .env file (missing R2_ENDPOINT or R2_ACCOUNT_ID).");
   }
 
   const s3 = new S3Client({
