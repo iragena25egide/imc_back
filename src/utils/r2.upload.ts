@@ -12,7 +12,7 @@ export async function uploadToR2(file: Express.Multer.File): Promise<string> {
     process.env.R2_BUCKET_NAME || 
     process.env.BUCKET_NAME || 
     process.env.S3_BUCKET_NAME || 
-    'egide_project';
+    'egide-project';
 
   const accountId = 
     process.env.R2_ACCOUNT_ID || 
