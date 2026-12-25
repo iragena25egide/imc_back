@@ -32,6 +32,16 @@ export async function uploadToR2(file: Express.Multer.File): Promise<string> {
     process.env.AWS_SECRET_ACCESS_KEY || 
     process.env.S3_SECRET_ACCESS_KEY || '';
 
+  console.log("R2 Upload Attempt Diagnostics:", {
+    endpoint,
+    bucketName,
+    hasAccessKey: !!accessKeyId,
+    accessKeyIdLength: accessKeyId.length,
+    hasSecretKey: !!secretAccessKey,
+    secretAccessKeyLength: secretAccessKey.length,
+    fileName: filename
+  });
+
   if (!endpoint || !accessKeyId || !secretAccessKey) {
     console.error("R2 configuration missing:", { 
       endpoint: !!endpoint, 
